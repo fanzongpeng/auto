@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目管理 - 接口自动化测试平台</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>接口自动化测试平台</h2>
+        </div>
+        <nav class="main-nav">
+            <a href="/" class="nav-link">首页概览</a>
+            <a href="/environments" class="nav-link">环境配置</a>
+            <a href="/projects" class="nav-link active">项目管理</a>
+            <a href="/interfaces" class="nav-link">接口管理</a>
+            <a href="/testcases" class="nav-link">用例管理</a>
+            <a href="/testdata" class="nav-link">数据管理</a>
+            <a href="/emailconfigs" class="nav-link">邮件设置</a>
+            <a href="/scheduledtasks" class="nav-link">定时任务</a>
+            <a href="/execution" class="nav-link">测试执行</a>
+            <a href="/reports" class="nav-link">测试报告</a>
+        </nav>
+    </div>
+
+    <main class="main-content">
+        <!-- 项目管理页面 -->
+        <div id="projects-page" class="page active">
+            <h2>项目管理</h2>
+            <button onclick="showModal('addProjectModal')">添加项目</button>
+            
+            <div id="projectList"></div>
+        </div>
+
+        <!-- 添加项目模态框 -->
+        <div id="addProjectModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('addProjectModal')">&times;</span>
+                <h3>添加项目</h3>
+                <div class="form-group">
+                    <label>项目名称:</label>
+                    <input type="text" id="projectName" placeholder="项目名称">
+                </div>
+                <div class="form-group">
+                    <label>描述:</label>
+                    <textarea id="projectDescription" rows="3"></textarea>
+                </div>
+                <button onclick="addProject()">保存项目</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

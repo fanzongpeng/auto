@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用例管理 - 接口自动化测试平台</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>接口自动化测试平台</h2>
+        </div>
+        <nav class="main-nav">
+            <a href="/" class="nav-link">首页概览</a>
+            <a href="/environments" class="nav-link">环境配置</a>
+            <a href="/projects" class="nav-link">项目管理</a>
+            <a href="/interfaces" class="nav-link">接口管理</a>
+            <a href="/testcases" class="nav-link active">用例管理</a>
+            <a href="/testdata" class="nav-link">数据管理</a>
+            <a href="/emailconfigs" class="nav-link">邮件设置</a>
+            <a href="/scheduledtasks" class="nav-link">定时任务</a>
+            <a href="/execution" class="nav-link">测试执行</a>
+            <a href="/reports" class="nav-link">测试报告</a>
+        </nav>
+    </div>
+
+    <main class="main-content">
+        <!-- 用例管理页面 -->
+        <div id="testcases-page" class="page active">
+            <h2>用例管理</h2>
+            
+            <!-- 顶部操作栏 -->
+            <div class="form-row" style="margin-bottom: 15px;">
+                <div class="form-group">
+                    <label>选择项目:</label>
+                    <select id="testCaseProjectSelect" onchange="loadInterfacesByProject()">
+                        <option value="">全部项目</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>选择接口:</label>
+                    <select id="testCaseInterfaceSelect" onchange="loadTestCases()">
+                        <option value="">全部接口</option>
+                    </select>
+                </div>
+                <div class="form-group" style="display: flex; align-items: flex-end; gap: 10px;">
+                    <button onclick="showModal('addTestCaseModal')">添加用例</button>
+                    <button onclick="showModal('addSceneCaseModal')">添加场景用例</button>
+                    <button onclick="showModal('importTestCaseModal')">导入用例</button>
+                    <button onclick="exportTestCases()">导出用例</button>
+                </div>
+            </div>
+            
+            <div id="testCaseList"></div>
+        </div>
+
+        <!-- 添加用例模态框 -->
+        <div id="addTestCaseModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('addTestCaseModal')">&times;</span>
+                <h3>添加接口用例</h3>
+                <div class="form-group">
+                    <label>所属接口:</label>
+                    <select id="addTestCaseInterfaceId"></select>
+                </div>
+                <div class="form-group">
+                    <label>用例名称:</label>
+                    <input type="text" id="testCaseName" placeholder="用例名称">
+                </div>
+                
+                <!-- 请求参数部分 -->
+                <h4>请求参数配置</h4>
+                <div class="form-group">
+                    <label>Query参数:</label>
+                    <div id="queryParamContainer">
+                        <div class="param-row">
+                            <input type="text" placeholder="参数名" class="param-name" style="width: 40%;">
+                            <input type="text" placeholder="参数值" class="param-value" style="width: 40%;">
+                            <button type="button" onclick="addQueryParamRow(this)" style="width: 15%; margin-left: 5%;">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>路径参数:</label>
+                    <div id="pathParamContainer">
+                        <div class="param-row">
+                            <input type="text" placeholder="参数名" class="param-name" style="width: 40%;">
+                            <input type="text" placeholder="参数值" class="param-value" style="width: 40%;">
+                            <button type="button" onclick="addPathParamRow(this)" style="width: 15%; margin-left: 5%;">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Body参数:</label>
+                    <div id="bodyParamContainer">
+                        <div class="param-row">
+                            <input type="text" placeholder="参数名" class="param-name" style="width: 40%;">
+                            <input type="text" placeholder="参数值" class="param-value" style="width: 40%;">
+                            <button type="button" onclick="addBodyParamRow(this)" style="width: 15%; margin-left: 5%;">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 请求头部分 -->
+                <h4>请求头配置</h4>
+                <div class="form-group">
+                    <div id="headersContainer">
+                        <div class="header-row">
+                            <input type="text" placeholder="请求头名" class="header-name" style="width: 40%;">
+                            <input type="text" placeholder="请求头值" class="header-value" style="width: 40%;">
+                            <button type="button" onclick="addHeaderRow(this)" style="width: 15%; margin-left: 5%;">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 请求体部分 -->
+                <h4>请求体配置</h4>
+                <div class="form-group">
+                    <label>请求体格式:</label>
+                    <select id="requestBodyType" onchange="toggleRequestBodyFormat()">
+                        <option value="json">JSON</option>
+                        <option value="form-data">Form Data</option>
+                        <option value="raw">Raw</option>
+                        <option value="none">无</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" id="jsonBodyContainer">
+                    <label>JSON内容:</label>
+                    <textarea id="testCaseJsonBody" rows="3" placeholder='{"name": "test"}'></textarea>
+                </div>
+                
+                <div class="form-group" id="formDataContainer" style="display: none;">
+                    <label>Form Data:</label>
+                    <div id="formDataParams">
+                        <div class="param-row">
+                            <input type="text" placeholder="参数名" class="param-name" style="width: 40%;">
+                            <input type="text" placeholder="参数值" class="param-value" style="width: 40%;">
+                            <button type="button" onclick="addFormDataRow(this)" style="width: 15%; margin-left: 5%;">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group" id="rawBodyContainer" style="display: none;">
+                    <label>Raw内容:</label>
+                    <textarea id="testCaseRawBody" rows="3" placeholder="输入原始内容"></textarea>
+                </div>
+                
+                <!-- 预期响应部分 -->
+                <h4>预期响应</h4>
+                <div class="form-group">
+                    <label>预期状态码:</label>
+                    <input type="text" id="expectedStatusCode" placeholder="如: 200, 201">
+                </div>
+                
+                <div class="form-group">
+                    <label>预期响应内容 (JSON路径验证):</label>
+                    <div id="expectedResponseContainer">
+                        <div class="param-row">
+                            <input type="text" placeholder="JSON路径" class="param-name" style="width: 40%;">
+                            <input type="text" placeholder="期望值" class="param-value" style="width: 40%;">
+                            <button type="button" onclick="addExpectedResponseRow(this)" style="width: 15%; margin-left: 5%;">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 前置和后置操作 -->
+                <h4>前置/后置操作</h4>
+                <div class="form-group">
+                    <label>前置操作用例ID:</label>
+                    <input type="text" id="preOperationIds" placeholder="逗号分隔的用例ID，如: 1,2,3">
+                </div>
+                
+                <div class="form-group">
+                    <label>后置操作用例ID:</label>
+                    <input type="text" id="postOperationIds" placeholder="逗号分隔的用例ID，如: 4,5,6">
+                </div>
+                
+                <!-- 参数化 -->
+                <h4>参数化</h4>
+                <div class="form-group">
+                    <label>数据驱动测试:</label>
+                    <div id="parameterizedContainer">
+                        <div class="param-row">
+                            <input type="text" placeholder="参数名" class="param-name" style="width: 30%;">
+                            <textarea placeholder="参数值数组" class="param-array" style="width: 50%; height: 40px;"></textarea>
+                            <button type="button" onclick="addParameterizedRow(this)" style="width: 15%; margin-left: 5%;">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>描述:</label>
+                    <textarea id="testCaseDescription" rows="2"></textarea>
+                </div>
+                <button onclick="addTestCase()">保存用例</button>
+            </div>
+        </div>
+
+        <!-- 添加场景用例模态框 -->
+        <div id="addSceneCaseModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('addSceneCaseModal')">&times;</span>
+                <h3>添加场景用例</h3>
+                <div class="form-group">
+                    <label>场景名称:</label>
+                    <input type="text" id="sceneCaseName" placeholder="场景用例名称">
+                </div>
+                <div class="form-group">
+                    <label>场景描述:</label>
+                    <textarea id="sceneCaseDescription" rows="2"></textarea>
+                </div>
+                <h4>场景步骤:</h4>
+                <div id="sceneStepsContainer">
+                    <!-- 步骤将动态添加到这里 -->
+                </div>
+                <button onclick="addSceneStep()">添加步骤</button>
+                <button onclick="addSceneTestCase()" style="margin-top: 10px;">保存场景用例</button>
+            </div>
+        </div>
+
+        <!-- 导入用例模态框 -->
+        <div id="importTestCaseModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('importTestCaseModal')">&times;</span>
+                <h3>导入测试用例</h3>
+                <div class="form-group">
+                    <label>选择JSON文件:</label>
+                    <input type="file" id="importFileInput" accept=".json">
+                </div>
+                <div class="form-group">
+                    <small>请选择之前导出的测试用例JSON文件</small>
+                </div>
+                <button onclick="importTestCases()">导入用例</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

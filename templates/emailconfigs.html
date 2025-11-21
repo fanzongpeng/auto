@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>邮件设置 - 接口自动化测试平台</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>接口自动化测试平台</h2>
+        </div>
+        <nav class="main-nav">
+            <a href="/" class="nav-link">首页概览</a>
+            <a href="/environments" class="nav-link">环境配置</a>
+            <a href="/projects" class="nav-link">项目管理</a>
+            <a href="/interfaces" class="nav-link">接口管理</a>
+            <a href="/testcases" class="nav-link">用例管理</a>
+            <a href="/testdata" class="nav-link">数据管理</a>
+            <a href="/emailconfigs" class="nav-link active">邮件设置</a>
+            <a href="/scheduledtasks" class="nav-link">定时任务</a>
+            <a href="/execution" class="nav-link">测试执行</a>
+            <a href="/reports" class="nav-link">测试报告</a>
+        </nav>
+    </div>
+
+    <main class="main-content">
+        <!-- 邮件设置页面 -->
+        <div id="emailconfigs-page" class="page active">
+            <h2>邮件设置</h2>
+            
+            <!-- 邮箱配置 -->
+            <h3>邮箱配置</h3>
+            <button onclick="showModal('addEmailConfigModal')">添加邮箱配置</button>
+            <div id="emailConfigList"></div>
+            
+            <!-- 邮件通知规则 -->
+            <h3 style="margin-top: 30px;">邮件通知规则</h3>
+            <button onclick="showModal('addEmailNotificationModal')">添加通知规则</button>
+            <div id="emailNotificationList"></div>
+        </div>
+
+        <!-- 添加邮箱配置模态框 -->
+        <div id="addEmailConfigModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('addEmailConfigModal')">&times;</span>
+                <h3>添加邮箱配置</h3>
+                <div class="form-group">
+                    <label>配置名称:</label>
+                    <input type="text" id="configName" placeholder="配置名称">
+                </div>
+                <div class="form-group">
+                    <label>SMTP服务器:</label>
+                    <input type="text" id="configSmtpServer" placeholder="例如: smtp.gmail.com">
+                </div>
+                <div class="form-group">
+                    <label>SMTP端口:</label>
+                    <input type="number" id="configSmtpPort" placeholder="例如: 587" value="587">
+                </div>
+                <div class="form-group">
+                    <label>邮箱地址:</label>
+                    <input type="email" id="configEmailAddress" placeholder="发送邮件的邮箱地址">
+                </div>
+                <div class="form-group">
+                    <label>邮箱密码:</label>
+                    <input type="password" id="configEmailPassword" placeholder="邮箱密码或授权码">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="configIsDefault"> 设为默认配置
+                    </label>
+                </div>
+                <button onclick="addEmailConfig()">保存配置</button>
+            </div>
+        </div>
+
+        <!-- 添加邮件通知规则模态框 -->
+        <div id="addEmailNotificationModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('addEmailNotificationModal')">&times;</span>
+                <h3>添加邮件通知规则</h3>
+                <div class="form-group">
+                    <label>规则名称:</label>
+                    <input type="text" id="notificationName" placeholder="规则名称">
+                </div>
+                <div class="form-group">
+                    <label>邮箱配置:</label>
+                    <select id="notificationEmailConfig">
+                        <option value="">使用默认配置</option>
+                        <!-- 动态填充 -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>触发事件:</label>
+                    <select id="notificationTriggerEvent">
+                        <option value="test_failure">测试失败</option>
+                        <option value="test_success">测试成功</option>
+                        <option value="scheduled_task">定时任务执行</option>
+                        <option value="daily_report">每日报告</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>收件人邮箱:</label>
+                    <textarea id="notificationRecipients" rows="3" placeholder="收件人邮箱，一行一个"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>邮件主题模板:</label>
+                    <input type="text" id="notificationSubjectTemplate" placeholder="邮件主题，可使用变量如：{case_name}">
+                </div>
+                <div class="form-group">
+                    <label>邮件内容模板:</label>
+                    <textarea id="notificationContentTemplate" rows="5" placeholder="邮件内容，可使用变量如：{case_name}, {status}"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="notificationIsActive" checked> 激活状态
+                    </label>
+                </div>
+                <button onclick="addEmailNotification()">保存规则</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

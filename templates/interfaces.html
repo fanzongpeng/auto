@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>接口管理 - 接口自动化测试平台</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>接口自动化测试平台</h2>
+        </div>
+        <nav class="main-nav">
+            <a href="/" class="nav-link">首页概览</a>
+            <a href="/environments" class="nav-link">环境配置</a>
+            <a href="/projects" class="nav-link">项目管理</a>
+            <a href="/interfaces" class="nav-link active">接口管理</a>
+            <a href="/testcases" class="nav-link">用例管理</a>
+            <a href="/testdata" class="nav-link">数据管理</a>
+            <a href="/emailconfigs" class="nav-link">邮件设置</a>
+            <a href="/scheduledtasks" class="nav-link">定时任务</a>
+            <a href="/execution" class="nav-link">测试执行</a>
+            <a href="/reports" class="nav-link">测试报告</a>
+        </nav>
+    </div>
+
+    <main class="main-content">
+        <!-- 接口管理页面 -->
+        <div id="interfaces-page" class="page active">
+            <h2>接口管理</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>选择项目:</label>
+                    <select id="interfaceProjectSelect" onchange="loadInterfaces()">
+                        <option value="">全部项目</option>
+                    </select>
+                </div>
+                <div class="form-group" style="display: flex; align-items: flex-end;">
+                    <button onclick="showModal('addInterfaceModal')">添加接口</button>
+                </div>
+            </div>
+            
+            <div id="interfaceList"></div>
+        </div>
+
+        <!-- 添加接口模态框 -->
+        <div id="addInterfaceModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('addInterfaceModal')">&times;</span>
+                <h3>添加接口</h3>
+                <div class="form-group">
+                    <label>所属项目:</label>
+                    <select id="addInterfaceProjectId"></select>
+                </div>
+                <div class="form-group">
+                    <label>接口名称:</label>
+                    <input type="text" id="interfaceName" placeholder="接口名称">
+                </div>
+                <div class="form-group">
+                    <label>请求路径:</label>
+                    <input type="text" id="interfaceUrl" placeholder="/api/users">
+                </div>
+                <div class="form-group">
+                    <label>请求方法:</label>
+                    <select id="interfaceMethod">
+                        <option value="GET">GET</option>
+                        <option value="POST">POST</option>
+                        <option value="PUT">PUT</option>
+                        <option value="DELETE">DELETE</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>请求头 (JSON格式):</label>
+                    <textarea id="interfaceHeaders" rows="2" placeholder='{"Content-Type": "application/json"}'></textarea>
+                </div>
+                <div class="form-group">
+                    <label>描述:</label>
+                    <textarea id="interfaceDescription" rows="2"></textarea>
+                </div>
+                <button onclick="addInterface()">保存接口</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

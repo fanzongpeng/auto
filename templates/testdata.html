@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据管理 - 接口自动化测试平台</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>接口自动化测试平台</h2>
+        </div>
+        <nav class="main-nav">
+            <a href="/" class="nav-link">首页概览</a>
+            <a href="/environments" class="nav-link">环境配置</a>
+            <a href="/projects" class="nav-link">项目管理</a>
+            <a href="/interfaces" class="nav-link">接口管理</a>
+            <a href="/testcases" class="nav-link">用例管理</a>
+            <a href="/testdata" class="nav-link active">数据管理</a>
+            <a href="/emailconfigs" class="nav-link">邮件设置</a>
+            <a href="/scheduledtasks" class="nav-link">定时任务</a>
+            <a href="/execution" class="nav-link">测试执行</a>
+            <a href="/reports" class="nav-link">测试报告</a>
+        </nav>
+    </div>
+
+    <main class="main-content">
+        <!-- 测试数据管理页面 -->
+        <div id="testdata-page" class="page active">
+            <h2>测试数据管理</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>数据类型:</label>
+                    <select id="testDataTypeFilter" onchange="loadTestData()">
+                        <option value="">全部类型</option>
+                        <option value="global">全局数据</option>
+                        <option value="project">项目数据</option>
+                        <option value="interface">接口数据</option>
+                        <option value="case">用例数据</option>
+                    </select>
+                </div>
+                <div class="form-group" style="display: flex; align-items: flex-end;">
+                    <button onclick="showModal('addTestDataModal')">添加数据</button>
+                </div>
+            </div>
+            
+            <div id="testDataList"></div>
+        </div>
+
+        <!-- 添加测试数据模态框 -->
+        <div id="addTestDataModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('addTestDataModal')">&times;</span>
+                <h3>添加测试数据</h3>
+                <div class="form-group">
+                    <label>数据名称:</label>
+                    <input type="text" id="testDataName" placeholder="数据名称">
+                </div>
+                <div class="form-group">
+                    <label>数据类型:</label>
+                    <select id="testDataType" onchange="updateScopeSelection()">
+                        <option value="global">全局数据</option>
+                        <option value="project">项目数据</option>
+                        <option value="interface">接口数据</option>
+                        <option value="case">用例数据</option>
+                    </select>
+                </div>
+                <div class="form-group" id="scopeSelection" style="display: none;">
+                    <label>关联对象:</label>
+                    <select id="testDataScopeId">
+                        <!-- 动态填充 -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>数据内容 (JSON格式):</label>
+                    <textarea id="testDataContent" rows="5" placeholder='{"key1": "value1", "key2": "value2"}'></textarea>
+                </div>
+                <div class="form-group">
+                    <label>描述:</label>
+                    <textarea id="testDataDescription" rows="2"></textarea>
+                </div>
+                <button onclick="addTestData()">保存数据</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

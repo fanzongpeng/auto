@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试执行 - 接口自动化测试平台</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>接口自动化测试平台</h2>
+        </div>
+        <nav class="main-nav">
+            <a href="/" class="nav-link">首页概览</a>
+            <a href="/environments" class="nav-link">环境配置</a>
+            <a href="/projects" class="nav-link">项目管理</a>
+            <a href="/interfaces" class="nav-link">接口管理</a>
+            <a href="/testcases" class="nav-link">用例管理</a>
+            <a href="/testdata" class="nav-link">数据管理</a>
+            <a href="/emailconfigs" class="nav-link">邮件设置</a>
+            <a href="/scheduledtasks" class="nav-link">定时任务</a>
+            <a href="/execution" class="nav-link active">测试执行</a>
+            <a href="/reports" class="nav-link">测试报告</a>
+        </nav>
+    </div>
+
+    <main class="main-content">
+        <!-- 测试执行页面 -->
+        <div id="execution-page" class="page active">
+            <h2>测试执行</h2>
+            <div class="execution-panel">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>选择项目:</label>
+                        <select id="executionProject" onchange="loadEnvironmentsByProject(); loadTestCasesByProject();">
+                            <option value="">请选择项目</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>选择环境:</label>
+                        <select id="executionEnvironment">
+                            <option value="">请选择环境</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>选择用例:</label>
+                        <select id="executionTestCase" onchange="showTestCaseDetails()">
+                            <option value="">请选择用例</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: flex-end;">
+                        <button onclick="executeSingleTest()">执行单个用例</button>
+                        <button onclick="executeBatchTest()" style="margin-left: 10px;">批量执行</button>
+                    </div>
+                </div>
+                
+                <div id="testCaseDetails" style="margin-top: 15px;"></div>
+                <div id="executionResult"></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
